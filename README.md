@@ -2,6 +2,10 @@
 
 Static GitHub Pages site for course-native interactive machine-learning demonstrations.
 
+## Textbook companion
+
+[Textbook software, notebooks, and datasets](textbook/README.md)
+
 ## Local structure
 
 - `index.html` — homepage and demo directory

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ทดลองเลือกและประเมินแบบจำลองทำนายฝนจากตัวอย่างบทที่ 2">
+  <title>ฝนในชั่วโมงถัดไป · บทที่ 2</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <div class="book-label"><span></span> การเรียนรู้ของเครื่อง / บท 2</div>
+      <h1>ฝนในชั่วโมงถัดไป</h1>
+      <p>ใช้ข้อมูลฝนสมมติแยกสิ่งที่ระบบรู้ สิ่งที่เรียน และสิ่งที่ใช้ตรวจคำทำนาย</p>
+    </div>
+  </header>
+  <nav class="wrap steps" aria-label="ขั้นของกิจกรรม">
+    <button type="button" data-step="scene" aria-current="step">ออกคำเตือน</button>
+    <button type="button" data-step="lab">ฝึกและทดสอบ</button>
+    <button type="button" data-step="evaluate">อ่านผลและต้นทุน</button>
+  </nav>
+  <main class="wrap">
+    <section id="scene" class="step" aria-labelledby="scene-title">
+      <div class="section-heading">
+        <span class="tag">D-RAIN-12 · แถว 4</span>
+        <h2 id="scene-title" tabindex="-1">ตอน 14:00 น. เรารู้อะไรแล้วบ้าง?</h2>
+        <p>ผู้จัดงานกลางแจ้งต้องเลือกว่าจะเลื่อนงานไหม คำทำนายคือฝนชั่วโมงหน้าจะถึง 0.1 มม. หรือเปล่า</p>
+      </div>
+      <div class="scene-grid">
+        <article class="panel scene-panel">
+          <div class="panel-head"><h3>ข้อมูลที่รู้ตอนนี้</h3><span class="tag">ข้อมูลเตรียมไว้</span></div>
+          <dl class="readings">
+            <div><dt>ฝนที่สถานีเรา<br><small>30 นาทีล่าสุด</small></dt><dd>1.0 <span>มม.</span></dd></div>
+            <div><dt>ฝนที่สถานีเพื่อนบ้าน<br><small>30 นาทีล่าสุด</small></dt><dd>3.0 <span>มม.</span></dd></div>
+            <div><dt>ความชื้นสัมพัทธ์</dt><dd>90<span>%</span></dd></div>
+          </dl>
+        </article>
+        <article class="panel scene-panel choice-panel">
+          <h3>ทายและเลือกการกระทำ</h3>
+          <label for="scene-prediction">คำทำนายของคุณ</label>
+          <select id="scene-prediction"><option value="">เลือกคำทำนาย</option><option>มีฝน</option><option>ไม่มีฝน</option></select>
+          <label for="scene-action">การกระทำของผู้จัดงาน</label>
+          <select id="scene-action"><option value="">เลือกการกระทำ</option><option>เลื่อนงาน</option><option>จัดงานตามเดิม</option></select>
+          <button type="button" class="primary" id="reveal-scene" disabled>เปิดผลเวลา 15:00 น.</button>
+          <div id="scene-result" class="result" role="status" hidden>
+            <strong>วัดได้ 4.5 มม. · ป้ายจริง “มีฝน”</strong>
+            <p id="scene-feedback"></p>
+            <small>ข้อมูลเตรียมไว้ · ผลจริงใช้ตรวจคำทำนาย ส่วนการเลื่อนงานขึ้นกับต้นทุนที่ผู้จัดงานยอมรับ</small>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="lab" class="step" hidden aria-labelledby="lab-title">
+      <div class="section-heading">
+        <span class="tag">D-RAIN-12 · ฝึก 8 / ตรวจสอบ 2 / ทดสอบ 2</span>
+        <h2 id="lab-title" tabindex="-1">จากหนึ่งแถวไปเป็นแบบจำลอง</h2>
+        <p>ข้อมูลเดิมมีคำตอบได้สองชนิด ลองเปลี่ยนโจทย์ แล้วสังเกตว่าตัววัดและกฎที่เรียนเปลี่ยนอย่างไร</p>
+      </div>
+      <div class="lab-grid">
+        <article class="panel">
+          <div class="panel-head"><h3>เลือกกฎจากชุดตรวจสอบ</h3><span class="tag live">คำนวณสด</span></div>
+          <div class="control-grid">
+            <div><label for="task">ชนิดงาน</label><select id="task">
+              <option value="classification">Classification · ฝนตกไหม</option>
+              <option value="regression">Regression · ฝนตกเท่าไร</option>
+            </select></div>
+            <div><label for="candidate">ตัวเลือกที่กำลังลอง</label><select id="candidate"></select></div>
+          </div>
+          <p class="note" id="learning-rule"></p>
+          <div id="candidates-table" class="scroller"></div>
+          <details id="search-details">
+            <summary>ดูการค้นขีดแบ่งของกฎ B จากชุดฝึก</summary>
+            <div id="threshold-search" class="scroller"></div>
+          </details>
+          <p class="note" id="selection-note"></p>
+          <button type="button" class="primary" id="lock-test">ล็อกตัวเลือกและเปิดชุดทดสอบ</button>
+          <div id="locked-report" class="result" aria-live="polite" hidden></div>
+          <div id="exploration-report" class="result explore" aria-live="polite" hidden></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>ทดลองกับข้อมูลใหม่</h3><span class="tag live">คำนวณสด</span></div>
+          <p class="note">ข้อมูลที่มีเมื่อออกคำทำนาย แถวนี้ยังไม่มีค่าฝนจริงระหว่างชั่วโมงถัดไป</p>
+          <form id="predict-form">
+            <label for="own-rain">ฝนที่สถานีเรา (มม.)</label>
+            <input id="own-rain" type="number" min="0" step="any" value="0.1" required>
+            <label for="near-rain">ฝนที่สถานีเพื่อนบ้าน (มม.)</label>
+            <input id="near-rain" type="number" min="0" step="any" value="0.8" required>
+            <label for="humidity">ความชื้น (%) เว้นว่างได้</label>
+            <input id="humidity" type="number" min="0" max="100" step="any" placeholder="ว่าง">
+            <button type="submit" class="secondary">คำนวณคำทำนาย</button>
+          </form>
+          <div id="new-result" class="result" role="status" hidden></div>
+          <details>
+            <summary>ดูชื่อกลุ่มแบบจำลอง</summary>
+            <p class="note">กฎขีดแบ่งและเส้นถดถอยในกิจกรรมนี้เป็นกฎพื้นฐาน บท 4 สอน k-NN บท 5 สอนตัวจำแนกเชิงเส้นและ SVM บท 7 สอนโครงข่ายประสาท ส่วน decision tree และ random forest อยู่บท 10 โน้ตบุ๊กเสริมใช้ต้นไม้ตัดสินใจเป็นตัวจำแนก</p>
+          </details>
+        </article>
+      </div>
+      <article class="panel table-panel">
+        <div class="panel-head"><h3>ตารางข้อมูลและคำทำนายรายแถว</h3><span class="tag">ข้อมูลเตรียมไว้ · คำทำนายคำนวณสด</span></div>
+        <p class="note">แถว 8 มีความชื้นขาด ระบบใช้มัธยฐาน <strong id="median-fill"></strong> ที่คำนวณจากชุดฝึกเท่านั้น ช่องคำตอบชุดทดสอบจะเปิดเมื่อยืนยันตัวเลือก</p>
+        <div id="row-table" class="scroller"></div>
+      </article>
+    </section>
+
+    <section id="evaluate" class="step" hidden aria-labelledby="evaluate-title">
+      <div class="section-heading">
+        <span class="tag">D-TEST-100 และชุดคะแนน EX-2.6.1</span>
+        <h2 id="evaluate-title" tabindex="-1">ถูกบ่อยแค่ไหน และพลาดแบบใด?</h2>
+        <p>ลองเปรียบเทียบตัวหารของแต่ละตัววัด ก่อนเลื่อนขีดแบ่งและตั้งต้นทุนการเตือนผิด</p>
+      </div>
+      <article class="panel table-panel">
+        <div class="panel-head"><h3>วันที่ฝนตกมีเพียง 7 จาก 100 วัน</h3><span class="tag">ผลนับเตรียมไว้ · ตัววัดคำนวณสด</span></div>
+        <label for="rare-model">เลือกกฎสำหรับอ่านตารางนับ</label>
+        <select id="rare-model"><option value="model">กฎเตือนฝนจากตัวอย่าง</option><option value="quiet">เงียบทุกครั้ง</option></select>
+        <div class="metric-grid">
+          <div id="confusion-table" class="scroller"></div>
+          <div id="comparison-table" class="scroller"></div>
+        </div>
+      </article>
+      <article class="panel table-panel">
+        <div class="panel-head"><h3>ขีดแบ่งและต้นทุน</h3><span class="tag live">คำนวณสด</span></div>
+        <p class="note">ใช้คะแนนเตรียมไว้สิบกรณีจาก EX-2.6.1 คะแนนตั้งแต่ 0.0 ถึง 0.9 และทายว่ามีฝนเมื่อคะแนนถึงขีดแบ่ง ต้นทุนเตือนผิด (FP) คงที่ 10 หน่วย</p>
+        <div class="control-grid eval-controls">
+          <div><label for="score-threshold">ขีดแบ่งคะแนน</label>
+            <input type="range" id="score-threshold" min="0" max="9" step="1" value="5">
+            <output for="score-threshold" id="threshold-value"></output></div>
+          <div><label for="fn-cost">ต้นทุนพลาดวันฝน (FN)</label>
+            <select id="fn-cost"><option value="100">100 หน่วย</option><option value="10">10 หน่วย</option><option value="5">5 หน่วย</option></select></div>
+          <div><label for="dryness">กรณีสัดส่วนวันฝน</label><select id="dryness">
+            <option value="1">สิบกรณีจากตัวอย่าง</option><option value="10">จำลองวันแห้งสิบเท่า</option></select></div>
+        </div>
+        <p class="note" id="scenario-note"></p>
+        <div class="metric-grid">
+          <div id="chosen-metrics" class="scroller" aria-live="polite"></div>
+          <div id="cost-table" class="scroller"></div>
+        </div>
+        <div class="chart-grid">
+          <div><h4>ROC</h4><canvas id="roc" width="440" height="260" role="img" aria-label="กราฟ ROC ดูค่าที่ตารางจุดของกราฟด้านล่าง"></canvas></div>
+          <div><h4>Precision–Recall</h4><canvas id="pr" width="440" height="260" role="img" aria-label="กราฟ Precision Recall ดูค่าที่ตารางจุดของกราฟด้านล่าง"></canvas></div>
+        </div>
+        <details><summary>ดูค่าของทุกจุดบนกราฟ</summary><div id="curve-table" class="scroller"></div></details>
+      </article>
+    </section>
+  </main>
+  <footer class="wrap footer">กิจกรรมบทที่ 2 · ข้อมูลสมมติสำหรับอธิบายกระบวนการเรียนรู้</footer>
+</body>
+</html>
